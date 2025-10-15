@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PcMcqueen - Servicio Técnico Especializado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            min-height: 100vh;
+        }
+        .orbitron { font-family: 'Orbitron', monospace; }
+        .hero-bg {
+            background: linear-gradient(rgba(31, 41, 55, 0.8), rgba(17, 24, 39, 0.9)), url('resources/hero-repair.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #DC2626, #FBBF24, #2563EB);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+            transition: all 0.3s ease;
+        }
+        .glow-effect:hover {
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.5);
+            transform: translateY(-2px);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(251, 191, 36, 0.6);
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10px) rotate(360deg); opacity: 0; }
+        }
+        .status-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="resources/logo.png" alt="PcMcqueen Logo" class="h-10 w-10">
+                    <span class="orbitron text-xl font-bold gradient-text">PcMcqueen</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="text-gray-300 hover:text-red-400 transition-colors">Inicio</a>
+                    <a href="#servicios" class="text-gray-300 hover:text-red-400 transition-colors">Servicios</a>
+                    <a href="#tickets" class="text-gray-300 hover:text-red-400 transition-colors">Tickets</a>
+                    <a href="#contacto" class="text-gray-300 hover:text-red-400 transition-colors">Contacto</a>
+                </div>
+                <button onclick="window.location.href='admin.html'" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-user-shield mr-2"></i>Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero-bg min-h-screen flex items-center relative overflow-hidden">
+        <div class="floating-particles" id="particles"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <h1 class="orbitron text-5xl lg:text-7xl font-black leading-tight">
+                        <span class="gradient-text">PcMcqueen</span><br>
+                        <span class="text-white" id="typed-text"></span>
+                    </h1>
+                    <p class="text-xl text-gray-300 leading-relaxed">
+                        Servicio técnico especializado en reparación, mantenimiento y optimización de computadoras. 
+                        ¡Velocidad y eficiencia garantizadas como PcMcqueen!
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="scrollToSection('tickets')" class="glow-effect bg-red-600 hover:bg-red-700 px-8 py-4 rounded-lg font-semibold text-lg transition-all">
+                            <i class="fas fa-ticket-alt mr-2"></i>Crear Ticket
+                        </button>
+                        <button onclick="scrollToSection('servicios')" class="border-2 border-blue-500 hover:bg-blue-500 px-8 py-4 rounded-lg font-semibold text-lg transition-all">
+                            <i class="fas fa-tools mr-2"></i>Ver Servicios
+                        </button>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-8 border border-gray-700/50">
+                        <h3 class="orbitron text-2xl font-bold mb-6 text-center">
+                            <i class="fas fa-bolt text-yellow-400 mr-2"></i>
+                            Estadísticas Rápidas
+                        </h3>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-red-400" id="repaired-count">0</div>
+                                <div class="text-gray-400">PCs Reparadas</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-blue-400" id="satisfaction-rate">0</div>
+                                <div class="text-gray-400">% Satisfacción</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-yellow-400" id="speed-rate">0</div>
+                                <div class="text-gray-400">Min. Promedio</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-green-400" id="active-tickets">0</div>
+                                <div class="text-gray-400">Tickets Activos</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="servicios" class="py-20 bg-gray-800/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="orbitron text-4xl font-bold mb-4">
+                    <span class="gradient-text">Nuestros Servicios</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Especialistas en reparación y mantenimiento de computadoras con la velocidad y precisión de PcMcqueen
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card-hover bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                    <div class="text-4xl mb-4 text-red-400">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-3">Cambio de Pantallas y Piezas</h3>
+                    <p class="text-gray-300 mb-4">Reemplazo de pantallas dañadas, teclados, baterías y componentes internos con piezas originales.</p>
+                    <div class="flex items-center text-yellow-400">
+                        <i class="fas fa-bolt mr-2"></i>
+                        <span>30-60 minutos</span>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                    <div class="text-4xl mb-4 text-blue-400">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-3">Instalación de Hardware</h3>
+                    <p class="text-gray-300 mb-4">Upgrade de componentes: RAM, SSD, tarjetas gráficas, procesadores y más.</p>
+                    <div class="flex items-center text-yellow-400">
+                        <i class="fas fa-bolt mr-2"></i>
+                        <span>45-90 minutos</span>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                    <div class="text-4xl mb-4 text-green-400">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-3">Software y Sistemas</h3>
+                    <p class="text-gray-300 mb-4">Instalación de sistemas operativos, drivers, software especializado y optimización.</p>
+                    <div class="flex items-center text-yellow-400">
+                        <i class="fas fa-bolt mr-2"></i>
+                        <span>60-120 minutos</span>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                    <div class="text-4xl mb-4 text-purple-400">
+                        <i class="fas fa-eraser"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-3">Formateo y Limpieza</h3>
+                    <p class="text-gray-300 mb-4">Formateo completo, limpieza física interna y externa, y optimización del sistema.</p>
+                    <div class="flex items-center text-yellow-400">
+                        <i class="fas fa-bolt mr-2"></i>
+                        <span>90-180 minutos</span>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                    <div class="text-4xl mb-4 text-orange-400">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-3">Mantención Preventiva</h3>
+                    <p class="text-gray-300 mb-4">Limpieza profunda, cambio de pasta térmica, verificación de componentes y optimización.</p>
+                    <div class="flex items-center text-yellow-400">
+                        <i class="fas fa-bolt mr-2"></i>
+                        <span>120-180 minutos</span>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                    <div class="text-4xl mb-4 text-red-500">
+                        <i class="fas fa-wrench"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-3">Reparación de Problemas</h3>
+                    <p class="text-gray-300 mb-4">Diagnóstico y reparación de fallos complejos, problemas de hardware y software.</p>
+                    <div class="flex items-center text-yellow-400">
+                        <i class="fas fa-bolt mr-2"></i>
+                        <span>Variable</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ticket System -->
+    <section id="tickets" class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="orbitron text-4xl font-bold mb-4">
+                    <span class="gradient-text">Sistema de Tickets</span>
+                </h2>
+                <p class="text-xl text-gray-300">
+                    Crea tu ticket de servicio y te contactaremos con la velocidad de PcMcqueen
+                </p>
+            </div>
+
+            <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-8 border border-gray-700/50">
+                <form id="ticket-form" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Nombre Completo *</label>
+                            <input type="text" id="client-name" required 
+                                   class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Email *</label>
+                            <input type="email" id="client-email" required 
+                                   class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Teléfono *</label>
+                            <input type="tel" id="client-phone" required 
+                                   class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Tipo de Servicio *</label>
+                            <select id="service-type" required 
+                                    class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                                <option value="">Selecciona un servicio</option>
+                                <option value="pantallas">Cambio de Pantallas y Piezas</option>
+                                <option value="hardware">Instalación de Hardware</option>
+                                <option value="software">Software y Sistemas</option>
+                                <option value="formateo">Formateo y Limpieza</option>
+                                <option value="mantencion">Mantención Preventiva</option>
+                                <option value="reparacion">Reparación de Problemas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Prioridad</label>
+                        <select id="priority" 
+                                class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                            <option value="baja">Baja - Sin urgencia</option>
+                            <option value="media" selected>Media - Normal</option>
+                            <option value="alta">Alta - Urgente</option>
+                            <option value="critica">Crítica - Inmediato</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Descripción del Problema *</label>
+                        <textarea id="problem-description" required rows="4" 
+                                  placeholder="Describe detalladamente el problema que tienes con tu computadora..."
+                                  class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white resize-none"></textarea>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <button type="submit" class="glow-effect bg-red-600 hover:bg-red-700 px-8 py-3 rounded-lg font-semibold transition-all">
+                            <i class="fas fa-paper-plane mr-2"></i>Crear Ticket
+                        </button>
+                        <button type="button" onclick="checkTicketStatus()" class="border-2 border-blue-500 hover:bg-blue-500 px-8 py-3 rounded-lg font-semibold transition-all">
+                            <i class="fas fa-search mr-2"></i>Consultar Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contacto" class="py-20 bg-gray-800/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="orbitron text-4xl font-bold mb-4">
+                    <span class="gradient-text">Contacto Rápido</span>
+                </h2>
+                <p class="text-xl text-gray-300">
+                    ¿Necesitas ayuda inmediata? Contáctanos directamente
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="text-4xl mb-4 text-red-400">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2">Teléfono</h3>
+                    <p class="text-gray-300">+56 9 1234 5678</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl mb-4 text-blue-400">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2">Email</h3>
+                    <p class="text-gray-300">contacto@pcmcqueen.cl</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl mb-4 text-yellow-400">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3 class="orbitron text-xl font-bold mb-2">Dirección</h3>
+                    <p class="text-gray-300">Av. Speed #95, Santiago</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-8 border-t border-gray-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-3 mb-4">
+                    <img src="resources/logo.png" alt="PcMcqueen Logo" class="h-8 w-8">
+                    <span class="orbitron text-xl font-bold gradient-text">PcMcqueen</span>
+                </div>
+                <p class="text-gray-400">
+                    © 2024 PcMcqueen Servicio Técnico. Todos los derechos reservados.
+                </p>
+                <p class="text-gray-500 text-sm mt-2">
+                    Reparación de computadoras con la velocidad y precisión de un campeón
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Ticket Status Modal -->
+    <div id="ticket-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-gray-800 rounded-2xl p-8 max-w-md w-full border border-gray-700">
+                <div class="text-center mb-6">
+                    <h3 class="orbitron text-2xl font-bold gradient-text">Consultar Ticket</h3>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Número de Ticket</label>
+                        <input type="text" id="ticket-number-input" placeholder="Ej: PCQ-2024-001"
+                               class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                    </div>
+                    <div class="flex space-x-4">
+                        <button onclick="searchTicket()" class="flex-1 bg-red-600 hover:bg-red-700 px-4 py-3 rounded-lg font-semibold transition-all">
+                            <i class="fas fa-search mr-2"></i>Buscar
+                        </button>
+                        <button onclick="closeTicketModal()" class="flex-1 border-2 border-gray-600 hover:bg-gray-700 px-4 py-3 rounded-lg font-semibold transition-all">
+                            <i class="fas fa-times mr-2"></i>Cerrar
+                        </button>
+                    </div>
+                </div>
+                <div id="ticket-result" class="mt-6 hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

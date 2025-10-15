@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo - PcMcqueen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            min-height: 100vh;
+        }
+        .orbitron { font-family: 'Orbitron', monospace; }
+        .gradient-text {
+            background: linear-gradient(45deg, #DC2626, #FBBF24, #2563EB);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.3);
+            transition: all 0.3s ease;
+        }
+        .glow-effect:hover {
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.5);
+            transform: translateY(-2px);
+        }
+        .status-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .sidebar {
+            background: rgba(31, 41, 55, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .main-content {
+            background: rgba(17, 24, 39, 0.3);
+        }
+        .ticket-row {
+            transition: all 0.3s ease;
+        }
+        .ticket-row:hover {
+            background: rgba(55, 65, 81, 0.5);
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="bg-gray-800 rounded-2xl p-8 max-w-md w-full border border-gray-700">
+            <div class="text-center mb-6">
+                <div class="flex items-center justify-center space-x-3 mb-4">
+                    <img src="resources/logo.png" alt="PcMcqueen Logo" class="h-12 w-12">
+                    <span class="orbitron text-2xl font-bold gradient-text">PcMcqueen</span>
+                </div>
+                <h3 class="orbitron text-xl font-bold">Panel Administrativo</h3>
+                <p class="text-gray-400 text-sm">Ingresa tus credenciales para continuar</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Usuario</label>
+                    <input type="text" id="username" required 
+                           class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Contraseña</label>
+                    <input type="password" id="password" required 
+                           class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white">
+                </div>
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 px-4 py-3 rounded-lg font-semibold transition-all">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Ingresar
+                </button>
+            </form>
+            
+            <div id="login-error" class="mt-4 text-red-400 text-sm text-center hidden">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                Credenciales incorrectas
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Interface -->
+    <div id="admin-interface" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-4">
+                        <img src="resources/logo.png" alt="PcMcqueen Logo" class="h-10 w-10">
+                        <span class="orbitron text-xl font-bold gradient-text">PcMcqueen Admin</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-300">
+                            <i class="fas fa-user mr-2"></i>Administrador
+                        </div>
+                        <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm transition-all">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Cerrar Sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <div class="sidebar w-64 min-h-screen border-r border-gray-700/50">
+                <nav class="p-4 space-y-2">
+                    <button onclick="showSection('dashboard')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-700/50 transition-all flex items-center space-x-3">
+                        <i class="fas fa-tachometer-alt text-red-400"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="showSection('tickets')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-700/50 transition-all flex items-center space-x-3">
+                        <i class="fas fa-ticket-alt text-blue-400"></i>
+                        <span>Gestionar Tickets</span>
+                    </button>
+                    <button onclick="showSection('reports')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-700/50 transition-all flex items-center space-x-3">
+                        <i class="fas fa-chart-bar text-green-400"></i>
+                        <span>Reportes</span>
+                    </button>
+                    <button onclick="showSection('services')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-700/50 transition-all flex items-center space-x-3">
+                        <i class="fas fa-tools text-yellow-400"></i>
+                        <span>Servicios</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content flex-1 p-6">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section-content">
+                    <div class="mb-8">
+                        <h1 class="orbitron text-3xl font-bold mb-2">Dashboard</h1>
+                        <p class="text-gray-400">Visión general del sistema de tickets y servicios</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Total Tickets</p>
+                                    <p class="text-2xl font-bold" id="total-tickets">0</p>
+                                </div>
+                                <div class="text-3xl text-blue-400">
+                                    <i class="fas fa-ticket-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Pendientes</p>
+                                    <p class="text-2xl font-bold" id="pending-tickets">0</p>
+                                </div>
+                                <div class="text-3xl text-yellow-400">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">En Proceso</p>
+                                    <p class="text-2xl font-bold" id="in-progress-tickets">0</p>
+                                </div>
+                                <div class="text-3xl text-orange-400">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">Completados</p>
+                                    <p class="text-2xl font-bold" id="completed-tickets">0</p>
+                                </div>
+                                <div class="text-3xl text-green-400">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <h3 class="orbitron text-lg font-bold mb-4">Estado de Tickets</h3>
+                            <div id="status-chart" style="height: 300px;"></div>
+                        </div>
+                        
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <h3 class="orbitron text-lg font-bold mb-4">Servicios Más Solicitados</h3>
+                            <div id="services-chart" style="height: 300px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tickets Management Section -->
+                <div id="tickets-section" class="section-content hidden">
+                    <div class="mb-8">
+                        <h1 class="orbitron text-3xl font-bold mb-2">Gestionar Tickets</h1>
+                        <p class="text-gray-400">Administra todos los tickets de servicio</p>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50 mb-6">
+                        <div class="grid md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Filtrar por Estado</label>
+                                <select id="status-filter" onchange="filterTickets()" 
+                                        class="w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white text-sm">
+                                    <option value="">Todos los estados</option>
+                                    <option value="nuevo">Nuevo</option>
+                                    <option value="recibido">Recibido</option>
+                                    <option value="en proceso">En Proceso</option>
+                                    <option value="esperando repuestos">Esperando Repuestos</option>
+                                    <option value="completado">Completado</option>
+                                    <option value="entregado">Entregado</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Filtrar por Prioridad</label>
+                                <select id="priority-filter" onchange="filterTickets()" 
+                                        class="w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white text-sm">
+                                    <option value="">Todas las prioridades</option>
+                                    <option value="baja">Baja</option>
+                                    <option value="media">Media</option>
+                                    <option value="alta">Alta</option>
+                                    <option value="critica">Crítica</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Buscar por ID</label>
+                                <input type="text" id="search-input" placeholder="Ej: PCQ-2024-001" 
+                                       onkeyup="filterTickets()"
+                                       class="w-full px-3 py-2 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-white text-sm">
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="resetFilters()" class="w-full bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg text-sm transition-all">
+                                    <i class="fas fa-refresh mr-2"></i>Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tickets Table -->
+                    <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700/50 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-700/50">
+                                    <tr>
+                                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Ticket ID</th>
+                                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Cliente</th>
+                                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Servicio</th>
+                                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Prioridad</th>
+                                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Estado</th>
+                                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Fecha</th>
+                                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-300">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tickets-table-body">
+                                    <!-- Tickets will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Section -->
+                <div id="reports-section" class="section-content hidden">
+                    <div class="mb-8">
+                        <h1 class="orbitron text-3xl font-bold mb-2">Reportes</h1>
+                        <p class="text-gray-400">Análisis y estadísticas del servicio</p>
+                    </div>
+
+                    <!-- Report Cards -->
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <h3 class="orbitron text-lg font-bold mb-4">Tiempo Promedio de Resolución</h3>
+                            <div class="text-3xl font-bold text-green-400 mb-2" id="avg-resolution-time">45 min</div>
+                            <p class="text-sm text-gray-400">Mejora del 15% respecto al mes anterior</p>
+                        </div>
+                        
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <h3 class="orbitron text-lg font-bold mb-4">Satisfacción del Cliente</h3>
+                            <div class="text-3xl font-bold text-blue-400 mb-2" id="customer-satisfaction">98%</div>
+                            <p class="text-sm text-gray-400">Basado en 247 evaluaciones</p>
+                        </div>
+                        
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <h3 class="orbitron text-lg font-bold mb-4">Ingresos del Mes</h3>
+                            <div class="text-3xl font-bold text-yellow-400 mb-2" id="monthly-revenue">$2.4M</div>
+                            <p class="text-sm text-gray-400">35% más que el mes anterior</p>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Charts -->
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <h3 class="orbitron text-lg font-bold mb-4">Tendencia de Tickets</h3>
+                            <div id="trend-chart" style="height: 350px;"></div>
+                        </div>
+                        
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <h3 class="orbitron text-lg font-bold mb-4">Distribución por Prioridad</h3>
+                            <div id="priority-chart" style="height: 350px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Services Section -->
+                <div id="services-section" class="section-content hidden">
+                    <div class="mb-8">
+                        <h1 class="orbitron text-3xl font-bold mb-2">Servicios</h1>
+                        <p class="text-gray-400">Gestión de servicios y precios</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="text-4xl mb-4 text-red-400">
+                                <i class="fas fa-desktop"></i>
+                            </div>
+                            <h3 class="orbitron text-xl font-bold mb-3">Cambio de Pantallas y Piezas</h3>
+                            <p class="text-gray-300 mb-4">Reemplazo de componentes dañados</p>
+                            <div class="text-2xl font-bold text-yellow-400 mb-2">$25,000 - $80,000</div>
+                            <div class="text-sm text-gray-400">30-60 minutos</div>
+                        </div>
+
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="text-4xl mb-4 text-blue-400">
+                                <i class="fas fa-microchip"></i>
+                            </div>
+                            <h3 class="orbitron text-xl font-bold mb-3">Instalación de Hardware</h3>
+                            <p class="text-gray-300 mb-4">Upgrade de componentes</p>
+                            <div class="text-2xl font-bold text-yellow-400 mb-2">$15,000 - $50,000</div>
+                            <div class="text-sm text-gray-400">45-90 minutos</div>
+                        </div>
+
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="text-4xl mb-4 text-green-400">
+                                <i class="fas fa-download"></i>
+                            </div>
+                            <h3 class="orbitron text-xl font-bold mb-3">Software y Sistemas</h3>
+                            <p class="text-gray-300 mb-4">Instalación y configuración</p>
+                            <div class="text-2xl font-bold text-yellow-400 mb-2">$20,000 - $40,000</div>
+                            <div class="text-sm text-gray-400">60-120 minutos</div>
+                        </div>
+
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="text-4xl mb-4 text-purple-400">
+                                <i class="fas fa-eraser"></i>
+                            </div>
+                            <h3 class="orbitron text-xl font-bold mb-3">Formateo y Limpieza</h3>
+                            <p class="text-gray-300 mb-4">Mantenimiento completo</p>
+                            <div class="text-2xl font-bold text-yellow-400 mb-2">$30,000 - $60,000</div>
+                            <div class="text-sm text-gray-400">90-180 minutos</div>
+                        </div>
+
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="text-4xl mb-4 text-orange-400">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h3 class="orbitron text-xl font-bold mb-3">Mantención Preventiva</h3>
+                            <p class="text-gray-300 mb-4">Prevención de problemas</p>
+                            <div class="text-2xl font-bold text-yellow-400 mb-2">$25,000 - $45,000</div>
+                            <div class="text-sm text-gray-400">120-180 minutos</div>
+                        </div>
+
+                        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                            <div class="text-4xl mb-4 text-red-500">
+                                <i class="fas fa-wrench"></i>
+                            </div>
+                            <h3 class="orbitron text-xl font-bold mb-3">Reparación de Problemas</h3>
+                            <p class="text-gray-300 mb-4">Diagnóstico y solución</p>
+                            <div class="text-2xl font-bold text-yellow-400 mb-2">$20,000 - $100,000</div>
+                            <div class="text-sm text-gray-400">Variable</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Detail Modal -->
+    <div id="ticket-detail-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-gray-800 rounded-2xl p-8 max-w-2xl w-full border border-gray-700 max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="orbitron text-2xl font-bold gradient-text">Detalle del Ticket</h3>
+                    <button onclick="closeTicketDetailModal()" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div id="ticket-detail-content">
+                    <!-- Ticket details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
